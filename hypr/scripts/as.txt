@@ -1,0 +1,181 @@
+#!/bin/bash
+
+# Main wallpaper script - extracts colors and calls theme modules
+
+# Import D-Bus session for GUI apps
+export DBUS_SESSION_BUS_ADDRESS="${DBUS_SESSION_BUS_ADDRESS:-unix:path=/run/user/$(id -u)/bus}"
+
+if [ -z "$DBUS_SESSION_BUS_ADDRESS" ] && command -v systemctl &> /dev/null; then
+    export DBUS_SESSION_BUS_ADDRESS=$(systemctl --user show-environment | grep "^DBUS_SESSION_BUS_ADDRESS=" | cut -d= -f2-)
+fi
+
+# LOGGING SETUP
+LOG_FILE="$HOME/.config/hypr/scripts/wallpaper.log"
+exec 1>>"$LOG_FILE" 2>&1
+echo "=== Script started at $(date) ==="
+
+set -x
+
+export PATH="/usr/local/bin:/usr/bin:/bin:/usr/sbin:$HOME/.local/bin:$HOME/.cargo/bin"
+
+# ------------------------------
+# CONFIG
+# ------------------------------
+WALLPAPER_DIR="$HOME/.config/hypr/wallpapers"
+SCRIPTS_DIR="$HOME/.config/hypr/scripts"
+
+echo "Starting wallpaper change process..."
+
+# ------------------------------
+# PICK WALLPAPER (random or from argument)
+# ------------------------------
+if [ -n "$1" ]; then
+    WALLPAPER="$1"
+    echo "Using wallpaper from argument: $WALLPAPER"
+else
+    WALLPAPER="$(find "$WALLPAPER_DIR" -type f | shuf -n1)"
+    echo "Selected random wallpaper: $WALLPAPER"
+fi
+
+# Verify wallpaper exists
+if [ ! -f "$WALLPAPER" ]; then
+    echo "ERROR: Wallpaper file not found: $WALLPAPER"
+    exit 1
+fi
+
+# ------------------------------
+# ANIMATE WALLPAPER WITH SWWW
+# ------------------------------
+
+# Add this right before the swww img command in your script:
+pgrep swww-daemon || { echo "swww-daemon not running!"; swww-daemon & sleep 2; }
+
+echo "Running swww..."
+swww img "$WALLPAPER" \
+  --transition-type grow \
+  --transition-pos bottom-right \
+  --resize crop \
+  --transition-duration 1 \
+  --transition-fps 60
+
+# ------------------------------
+# EXTRACT COLORS WITH IMAGEMAGICK
+# ------------------------------
+echo "Extracting colors with ImageMagick..."
+
+if command -v magick &> /dev/null || command -v convert &> /dev/null; then
+    if command -v magick &> /dev/null; then
+        COLORS=$(magick "$WALLPAPER" -resize 100x100 -colors 5 -unique-colors txt:- | grep -o '#[0-9A-Fa-f]\{6\}' | head -5)
+    else
+        COLORS=$(convert "$WALLPAPER" -resize 100x100 -colors 5 -unique-colors txt:- | grep -o '#[0-9A-Fa-f]\{6\}' | head -5)
+    fi
+    
+    BG=$(echo "$COLORS" | sed -n '1p' || echo "#131310")
+    MAIN=$(echo "$COLORS" | sed -n '2p' || echo "#ff0000")
+    FG=$(echo "$COLORS" | sed -n '3p' || echo "#ffffff")
+    
+    echo "Extracted colors: BG=$BG MAIN=$MAIN FG=$FG"
+else
+    echo "ImageMagick not found, using fallback colors"
+    BG="#131310"
+    FG="#ffffff"
+    MAIN="#ff0000"
+fi
+
+# ------------------------------
+# CONTRASTING COLOR FUNCTION
+# ------------------------------
+contrasting_color() {
+  local hex="${1#"#"}"
+  local r=$((16#${hex:0:2}))
+  local g=$((16#${hex:2:2}))
+  local b=$((16#${hex:4:2}))
+  local lum=$(( (r*299 + g*587 + b*114) / 1000 ))
+  if [ "$lum" -gt 128 ]; then
+    echo "#000000"
+  else
+    echo "#ffffff"
+  fi
+}
+
+# ------------------------------
+# DARKER COLOR FUNCTION
+# ------------------------------
+darker_color() {
+  local hex="${1#"#"}"
+  local factor="${2:-0.8}"
+  r=$(printf "%02x" $(awk -v v=$((16#${hex:0:2})) -v f=$factor 'BEGIN{printf("%d", v*f)}'))
+  g=$(printf "%02x" $(awk -v v=$((16#${hex:2:2})) -v f=$factor 'BEGIN{printf("%d", v*f)}'))
+  b=$(printf "%02x" $(awk -v v=$((16#${hex:4:2})) -v f=$factor 'BEGIN{printf("%d", v*f)}'))
+  echo "#$r$g$b"
+}
+
+# ------------------------------
+# CALCULATE COLORS
+# ------------------------------
+echo "Calculating derived colors..."
+MAIN_CONTRAST=$(contrasting_color "$MAIN")
+MAIN_DARK=$(darker_color "$MAIN" 0.5)
+MAIN_LIGHTER=$(darker_color "$MAIN" 1.1)
+
+echo "Final colors: BG=$BG FG=$FG MAIN=$MAIN CONTRAST=$MAIN_CONTRAST DARK=$MAIN_DARK LIGHTER=$MAIN_LIGHTER"
+
+# ------------------------------
+# CALL THEME MODULES
+# ------------------------------
+echo "Calling theme generation modules..."
+
+# Create symlink to current wallpaper
+WALLPAPER_LINK="$WALLPAPER_DIR/current/current-wallpaper.png"
+ln -sf "$WALLPAPER" "$WALLPAPER_LINK"
+
+# Call each theme module with colors as parameters
+if [ -f "$SCRIPTS_DIR/waybar.sh" ]; then
+    bash "$SCRIPTS_DIR/waybar.sh" "$BG" "$FG" "$MAIN" "$MAIN_CONTRAST" "$MAIN_DARK" "$MAIN_LIGHTER" "$WALLPAPER"
+fi
+
+if [ -f "$SCRIPTS_DIR/hyprland.sh" ]; then
+    bash "$SCRIPTS_DIR/hyprland.sh" "$BG" "$FG" "$MAIN" "$MAIN_CONTRAST" "$MAIN_DARK" "$MAIN_LIGHTER" "$WALLPAPER"
+fi
+
+if [ -f "$SCRIPTS_DIR/rofi.sh" ]; then
+    bash "$SCRIPTS_DIR/rofi.sh" "$BG" "$FG" "$MAIN" "$MAIN_CONTRAST" "$MAIN_DARK" "$MAIN_LIGHTER" "$WALLPAPER"
+fi
+
+if [ -f "$SCRIPTS_DIR/kitty.sh" ]; then
+    bash "$SCRIPTS_DIR/kitty.sh" "$BG" "$FG" "$MAIN" "$MAIN_CONTRAST" "$MAIN_DARK" "$MAIN_LIGHTER" "$WALLPAPER"
+fi
+
+if [ -f "$SCRIPTS_DIR/fastfetch.sh" ]; then
+    bash "$SCRIPTS_DIR/fastfetch.sh" "$BG" "$FG" "$MAIN" "$MAIN_CONTRAST" "$MAIN_DARK" "$MAIN_LIGHTER" "$WALLPAPER"
+fi
+
+if [ -f "$SCRIPTS_DIR/gtk.sh" ]; then
+    bash "$SCRIPTS_DIR/gtk.sh" "$BG" "$FG" "$MAIN" "$MAIN_CONTRAST" "$MAIN_DARK" "$MAIN_LIGHTER" "$WALLPAPER"
+fi
+
+# ------------------------------
+# RELOAD APPLICATIONS
+# ------------------------------
+echo "Reloading applications..."
+
+if command -v hyprctl &> /dev/null; then
+    hyprctl reload
+    echo "Hyprland reloaded"
+fi
+
+if pgrep -x waybar > /dev/null; then
+    killall waybar
+    sleep 0.5
+    nohup waybar > /dev/null 2>&1 &
+    disown
+    echo "Waybar restarted"
+fi
+
+if pgrep -x kitty > /dev/null; then
+    killall -SIGUSR1 kitty
+    echo "Kitty reloaded"
+fi
+
+echo "Script completed at $(date)"
+echo "==========================================="

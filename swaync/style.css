@@ -1,0 +1,211 @@
+
+
+@import url("../waybar/colors.css");
+
+
+
+
+.control-center {
+  overflow: hidden;
+  color: @--foreground;
+  border: 2px solid alpha(@--foreground, 0.4);
+  
+  
+  
+  background: alpha(@--background, 0.5);
+}
+
+.widget-buttons-grid {
+  background-color: alpha(@--background, 0.5);
+}
+
+.widget-buttons-grid button{
+  text-align: center;
+  color: @--foreground;
+  
+  background-color: @--background;
+  
+}
+
+.widget-buttons-grid button:hover{
+  background-color: alpha(@--foreground, 0.1);
+}
+
+
+
+
+
+.control-center trough {
+  border-radius: 20px;
+  background: alpha(@--background, 0.5);
+}
+
+.control-center trough slider{
+   min-height: 2px;
+   min-width: 2px;
+}
+
+
+
+.control-center trough highlight {
+  padding: 5px;
+  background: alpha(@--background, 0.75);
+  border-radius: 20px;
+  transition: all 0.4s ease;
+}
+
+.control-center trough highlight:hover {
+  background: @--background;
+  transition: opacity 0.3s ease;
+}
+
+.widget-slider label {
+  font-size: inherit;
+}
+
+
+
+
+
+
+/* Each row app icon */
+.widget-volume row {
+  border-radius: 12px;
+  padding: 5px 10px 5px 10px;
+  color: @--foreground;
+  font-weight: 500;
+  background-color: alpha(@--background, 0.3);
+  
+  
+}
+
+.widget-volume row image {
+  -gtk-icon-size: var(24px);
+}
+
+.per-app-volume {
+  background-color: var(--noti-bg-alt);
+  margin: 8px;
+  margin-bottom: 0;
+  border-radius: var(--border-radius);
+}
+
+
+
+
+.widget-dnd{
+  padding: 10px;
+  background-color: alpha(@--background, 0.5);
+  
+}
+
+.widget-dnd label {
+  color: var(--foreground);
+  margin-right: 8px;
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
+.widget-dnd switch {
+  border-radius: 24px;
+  margin-left: 8px;
+
+  background: @--background;
+}
+
+.widget-dnd switch:checked {
+  border-radius: 24px;
+  margin-left: 8px;
+  background: alpha(@--foreground, 0.5);
+}
+
+.widget-dnd switch slider {
+  /* background: @tertiary; */
+  border-radius: var(--border-radius);
+}
+
+
+
+
+
+
+
+
+
+
+
+
+.control-center .control-center-list {
+  /* List of notifications */
+  background: transparent;
+}
+
+.control-center .control-center-list .notification {
+  box-shadow: var(--notification-shadow);
+}
+
+
+
+
+
+
+
+
+.notification-group{
+  border-radius: 10px;
+  background-color: alpha(@--background, 0.0);
+  
+}
+
+
+.notification-row .notification-background .notification.normal {
+  /* Normal Priority Notification */
+
+  padding: 5px;
+  background: alpha(@--background, 0.5);
+  
+  
+  border: 2px solid @--background;
+  box-shadow: 0px 0px 4px alpha(@on_surface, 1);
+}
+
+
+.notification-row:hover .notification-background:hover .notification.normal:hover {
+  /* Normal Priority Notification */
+
+  background-color: alpha(@--foreground, 0.2);
+}
+
+
+.notification-row{
+  background-color: transparent;
+  border-radius: 24px;
+}
+
+
+
+.notification-default-action:hover{
+  background-color: transparent;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+/* Hide scrollbars completely */
+.control-center scrollbar,
+.control-center-list scrollbar,
+.control-center-list > scrolledwindow > viewport > box > scrollbar {
+    all: unset;
+    opacity: 0;
+    background-color: transparent;
+    border: none;
+    overflow-y: hidden;
+}

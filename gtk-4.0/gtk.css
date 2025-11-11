@@ -1,0 +1,86 @@
+/* Auto-generated from wallpaper: wallhaven-d8p7w3_1920x1080.png */
+/* Generated at Fri Oct  3 01:03:51 AM CEST 2025 */
+
+/* Auto-generated from wallpaper: wallhaven-pokzp9_1920x1080.png */
+/* Generated at Fri Oct  3 06:23:24 PM CEST 2025 */
+
+
+@import url("colors.css");
+
+.sidebar-pane{
+	background-color: @--background;
+	color: @--foreground;
+}
+
+
+
+window, .nautilus-grid-view{
+    background-color: @--background-tran;
+
+}
+
+
+.top-bar{
+	background-color: @--background;
+}
+
+headerbar {
+    background-color: transparent;
+    margin: -5px;
+    color: @--foreground;
+}
+
+headerbar button {
+    border-radius: 5rem;
+
+        background-color: transparent;
+
+    color: @--foreground;
+}
+
+button {
+
+    background-color: @--background;
+
+    color: @--foreground;
+}
+
+
+/* Image/grid section - try these selectors */
+.view,
+.card,
+iconview {
+    background-color: transparent;
+    color: @--foreground;
+    font-weight: bold;
+        box-shadow: 0 8px 16px rgba(0, 0, 0, 0.3);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.card:hover {
+    transform: scale(1.02);
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.5);
+}
+
+iconview {
+    border-radius: 10px;
+}
+
+
+
+.flowboxchild {
+    border-radius: 10px;
+}
+
+flowboxchild:hover {
+    background-color: transparent;
+
+}
+
+
+/* Keep text section transparent */
+.sidebar,
+listbox,
+list {
+    background-color: transparent;
+}
